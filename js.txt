@@ -1,0 +1,119 @@
+
+const TIME_LIMIT = 30;
+const paragraphs = [
+  `The Mystery of Deep Oceans
+Despite centuries of exploration, much of the ocean remains unexplored and mysterious. The deep sea, with its crushing pressures and near-freezing temperatures, hosts bizarre creatures adapted to an environment almost entirely devoid of light. New species are discovered every year, revealing the vast biodiversity hidden beneath the waves.`,
+
+  `The Evolution of Language
+Human language has evolved over tens of thousands of years, enabling complex communication and abstract thought. From simple gestures and sounds, early humans developed structured languages with grammar and syntax, laying the foundation for culture, technology, and society as we know it.`,
+
+  `The Rise of Artificial Intelligence
+Artificial intelligence has transformed the way we live, work, and interact. From virtual assistants to autonomous vehicles, AI systems are becoming increasingly capable, raising important ethical questions about privacy, job displacement, and decision-making by machines.`,
+
+  `The Art of Cooking
+Cooking is both an art and a science, blending creativity with precise techniques. The way ingredients are combined, heated, and seasoned can turn simple components into complex flavors and textures. Cultures around the world express their identity through unique culinary traditions.`,
+
+  `Urban Green Spaces
+In growing cities, green spaces like parks and community gardens offer vital benefits. They provide places for recreation and relaxation, improve air quality, support urban wildlife, and mitigate heat effects. Many urban planners advocate for integrating nature into city design for healthier, happier residents.`,
+
+  `The Wonders of Space Exploration
+Since the launch of the first satellites, space exploration has expanded our understanding of the cosmos. Probes have visited distant planets, rovers have traversed Martian landscapes, and telescopes peer deeper into the universe’s history, revealing the vast scale and complexity of space.`,
+
+  `The Importance of Sleep
+Sleep is essential for physical health, cognitive function, and emotional well-being. During sleep, the body repairs tissues, consolidates memories, and balances hormones. Chronic sleep deprivation can lead to serious health problems, highlighting the need for good sleep hygiene.`,
+
+  `Renewable Energy Technologies
+As concerns about climate change grow, renewable energy sources like solar, wind, and hydro power are gaining importance. These technologies offer cleaner alternatives to fossil fuels, reducing greenhouse gas emissions and promoting sustainable development worldwide.`,
+
+  `The History of the Internet
+The internet began as a military project in the late 1960s and quickly evolved into a global network connecting billions of people. It revolutionized communication, commerce, and entertainment, fundamentally reshaping how society functions and interacts.`,
+
+  `Mindfulness and Mental Health
+Mindfulness practices, which encourage present-moment awareness, have been shown to reduce stress and improve mental health. Techniques like meditation, deep breathing, and mindful movement help individuals manage anxiety and cultivate greater emotional resilience.`,
+];
+const paragraph1 = document.getElementById("paragraph");
+const input1=document.getElementById("paragraph");
+const timer1=document.getElementById("paragraph");
+const wpm1=document.getElementById("paragraph");
+const accuracy1=document.getElementById("paragraph");
+
+let timer;
+let timeRemaining = TIME_LIMIT;
+let isTyping=false;
+let currentText="";
+let lastIndex=-1;
+
+function loadPragraph(){
+  let randomIndex;
+  do{
+    randomIndex=Math.floor(Math.random()*paragraphs.length);
+    
+  }while(randomIndex===lastIndex);
+  
+  lastIndex=randomIndex;
+  currentText=paragraphs[randomIndex];
+  paragraph1.textContent = currentText;
+  
+}
+
+function startTimer(){
+  timer1.textContent = timeRemaining;
+  timer=setInterval(()=>{
+    timeRemaining--;
+    timer1.textContent='Timeleft:'+timeRemaining;
+    
+    if(timeRemaining<=0){
+      clearInterval(timer);
+      input1.disabled=true;
+      showresult();
+      
+    },1000;)
+  }
+}
+
+input1.addEventListener("input",()=>{
+  if(!isTyping){
+    isTyping=true;
+    startTimer();
+    
+  }
+  if (input1.value.length>=currentText.length || timeRemaining<=0){
+    clearInterval(timer);
+    input1.disabled=true;
+    showresult();
+    
+  }
+});
+
+function showresult(){
+  const typedText=input1.value.trim();
+  constwordsTyped=typedText.split(/\s+/).filter(word=>word !== "").length;
+  const timeTaken = TIME_LIMIT - timeRemaining;
+  const minutes = timeTaken/60;
+  const wpm=Math.round(wordsTyped/minutes || 0);
+  
+  let correctChars=0;
+  for (let i=0;i<typedText.length;i++){
+    if(typedText[i]===currentText[i]){
+      correctChars++;
+      
+    }
+  }
+  const accuracy =Math.round((correctChars/typedText.length)*100||0);
+  
+  wpm1.textContent=`WPM: `+wpm;
+  accuracy1.textContent=`Accuracy: `+accuracy;
+}
+function resetTest(){
+  clearInterval(timer);
+  timeRemaining=TIME_LIMIT;
+  isTyping=false;
+  input1.disabled=false;
+  input1.value="";
+  timer1.textContent=`WPM:0`;
+  accuracy1.textContent=`Accuracy:0%`;
+  loadPragraph();
+}
+window.onload=()=>{
+  loadPragraph();
+};
